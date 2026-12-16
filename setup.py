@@ -8,7 +8,7 @@ setup(
     install_requires=[],
     author='Carolina Sopranzetti',                 
     description='A module for tracking the provenance of a workflow using a Workflow Management System.',  
-    long_description=open('README.md').read(), 
+    long_description=open('README.md', encoding='utf-8').read(),
     long_description_content_type='text/markdown',  
     url='https://github.com/HPCI-Lab/yProv4WFs',
     license='GNU General Public License v3 (GPLv3)',  
