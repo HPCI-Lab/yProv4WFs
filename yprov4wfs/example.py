@@ -1,7 +1,7 @@
 from yprov4wfs.datamodel.workflow import Workflow
 from yprov4wfs.datamodel.task import Task
 from yprov4wfs.datamodel.data import Data, FileType
-from yprov4wfs.datamodel.core import Agent
+from yprov4wfs.datamodel.agent import Agent
 
 def test_workflow_to_prov():
     # Create some Enactor objects
