@@ -1,147 +1,75 @@
-## yProv4WFs - Cylc
+# yProv4WFs with Cylc 8.6.3
 
-Necessary steps to work with yProv4WFs in Cylc:
-<!--
-- Clone Cylc repository (inside conda environment preferably):
--->
-- Install Cylc (inside conda environment preferably):
-> [!IMPORTANT]
-> <sub>This project requires <b>cylc 8.4.0</b> and <b>yprov4wfs 0.0.8</b> for full compatibility.</sub>
+This guide covers the `feat/cylc-provenance-integration` branch. Its scheduler integration targets Cylc 8.6.3. The older Cylc 8.4.x / yProv4WFs 0.0.8 instructions do not apply to this branch.
 
-  - using conda:
-    1. create a directory and access it
-      * ```bash
-        mkdir <dir_name>
-        cd <dir_name>
-        ```
-    2. create a conda environment and install pip
-      * ```bash
-        conda create -n cylc
-        ```
-        if needed specify Python version 
-      * ```bash
-        conda create -n cylc "python<=3.11"
-        conda activate cylc
-        conda install pip
-        ```
-  - valid both inside conda or outside:
-    1. install cylc-flow via pip
-      * ```bash
-        pip install "cylc-flow==8.4.0"
-        ```
-    2. go to the location of python module
-        * verify installation: 
-         ```bash
-         pip show cylc-flow 
-         ```
-        The result should be similiar to this:
-         ```bash
-         Name: cylc-flow
-         Version: 8.4.0
-         Summary: A workflow engine
-         for cycling systems
-         Home-page: https://cylc.org/
-         Author: Hilary Oliver Author-email:
-         License: GPL
-         Location: /<dir_path>/conda/envs/cylc/lib/python3.11/site-packages
-         Requires: ansimarkup, async-timeout, colorama, graphene, importlib_metadata, jinja2, metomi-isodatetim e, packaging, promise, protobuf, psutil, pyzma, rx, urwid Required-by: cylc-rose
-         ```
-        * go to Location and find cylc directory:
-         ```bash
-         cd /<dir_path>/conda/envs/cylc/lib/python3.11/site-packages
-         ls
-         ```
-        * enter cylc directory and continue by entering flow directory too:
-         ```bash
-         cd cylc/flow
-         ```
-    3. modify file scheduler_cli.py via text editor (es. nano, vim):
-        ```bash
-        nano scheduler_cli.py
-        ```
-       * Replace this import:
-        ```bash
-        from cylc.flow.scheduler import Scheduler, SchedulerError
-        ```
-       * With the following one:
-        ```bash
-        from yprov4wfs.yProv4WFs_cylc.yprov4wfs_Cylc import Scheduler, SchedulerError
-        ```
-  <!--   
-    3. clone cylc-flow repository
-      * ```bash
-        git clone https://github.com/cylc/cylc-flow.git
-        ```
-    4. modify file /cylc-flow/cylc/flow/scheduler_cli.py
-        Replace this import:
-        ```bash
-        from cylc.flow.scheduler import Scheduler, SchedulerError
-        ```
-        With the following one:
-        ```bash
-        from yprov4wfs.yProv4WFs_cylc.yprov4wfs_Cylc import Scheduler, SchedulerError
-        ```
-    5. in the cylc-flow directory 
-        ```bash
-        pip install .
-        ```
-  - outside conda environment [not recommented]
-    1. In desired folder
-        ```bash
-        git clone https://github.com/cylc/cylc-flow.git
-        ```
-    2. the path where the git clone was done: replace [...] with [your own path]
-        ```bash
-        pip install -e /.../cylc-flow
-        ```
-    3. modify file /cylc-flow/cylc/flow/scheduler_cli.py
-        Replace this import:
-        ```bash
-        from cylc.flow.scheduler import Scheduler, SchedulerError
-        ```
-        With the following one:
-        ```bash
-        from yprov4wfs.yProv4WFs_cylc.yprov4wfs_Cylc import Scheduler, SchedulerError
-        ```
-    -->
+## Install and connect the scheduler
 
-- Using yProv4WFs library (inside conda environment preferably):
- 1. Installing a specific version using pip:
-    * ```bash
-      pip install "yprov4wfs==0.0.8"
-      ```
-    * verify installation: 
-      ```bash
-      pip show yprov4wfs
-      ```
+Use a dedicated environment. For example, with Conda:
 
-2. Installing by cloning the repository (for development):
-    * ```bash
-      git clone https://github.com/HPCI-Lab/yProv4WFs.git
-      cd yProv4WFs
-      git checkout v.0.0.8
-      pip install .
-      ```
-3. Installing directly from the GitHub repository (specific version):
-    * ```bash
-      pip install git+https://github.com/HPCI-Lab/yProv4WFs.git@v.0.0.8
-      ```
-    * verify installation: 
-      ```bash
-      pip show yprov4wfs
-      ```
+```bash
+conda create -n cylc-yprov python=3.11 pip
+conda activate cylc-yprov
+python -m pip install "cylc-flow==8.6.3"
 
-- Follow Cylc documentation for running your project https://github.com/cylc/cylc-flow/blob/master/README.md
+git clone --branch feat/cylc-provenance-integration --single-branch https://github.com/HPCI-Lab/yProv4WFs.git
+cd yProv4WFs
+python -m pip install -e .
+python -m pip show cylc-flow yprov4wfs
+```
 
-- Create your workflow following Cylc instructions <br>
-  (You can find some examples in the Cylc documentation: 
-  https://cylc.github.io/cylc-doc/stable/html/workflow-design-guide/index.html)
+This installs the branch code, not just the published `yprov4wfs` package. Use the same environment for Cylc and yProv4WFs.
 
-- First run the workflow using
-  ```bash
-  cylc vip
-  ```
-  or any other command line, depending on the cylc/flow version you are using.<br>
-  Wait till the workflow's execution is concluded.
+The integration currently requires one change to Cylc's installed `scheduler_cli.py`. Locate the file in the active environment:
 
-- The expected output is provided in the *cylc-run* directory, under the *workflow_name/run_number* folder, where you can find the tracked provenance as a json file (yProv4WFs.json).
+```bash
+python -c "import cylc.flow.scheduler_cli as m; print(m.__file__)"
+```
+
+Back up that file, then replace this Cylc 8.6.3 import block:
+
+```python
+from cylc.flow.scheduler import (
+    Scheduler,
+    SchedulerError,
+)
+```
+
+with:
+
+```python
+from yprov4wfs.yProv4WFs_cylc.yprov4wfs_Cylc import (
+    Scheduler,
+    SchedulerError,
+)
+```
+
+Only change this import; leave the rest of `scheduler_cli.py` unchanged. Recheck the import if you reinstall or upgrade Cylc, because that can replace the edited file. This scheduler replacement is specific to the Cylc version above; use a matching compatibility branch for other versions.
+
+## Declare task inputs and outputs
+
+Add `yprov_inputs` and `yprov_outputs` under a task's `meta` section in `flow.cylc`. For example:
+
+```ini
+[runtime]
+    [[process_data]]
+        script = python process.py /data/input.nc /data/output.nc
+        [[[meta]]]
+            yprov_inputs = /data/input.nc
+            yprov_outputs = /data/output.nc
+```
+
+Use the paths from the real task, replacing the example paths above. Multiple paths can be comma-separated. Variables such as `${DATA_DIR}` can be used if they are available from the scheduler environment or the task's configured environment. Unresolved variables and shell expressions are skipped with a warning.
+
+These declarations tell yProv4WFs which files to inspect; they do not automatically discover every file a task reads or writes. Missing files in these declarations are omitted when a snapshot is built. Directory paths are traversed recursively, so prefer explicit file paths when possible to avoid attributing unrelated files to a task. The scheduler also records the task job script as an output entity.
+
+## Run and find the provenance
+
+Run the workflow with the usual Cylc commands, for example `cylc vip` from the workflow source directory. The provenance is written to:
+
+```text
+~/cylc-run/<workflow-id>/yprov4wfs.json
+```
+
+The exact run directory can vary with the Cylc installation and workflow ID. Check the scheduler log for `yProv4WFs wrote ... provenance JSON` to find the path used by a particular run.
+
+The scheduler saves an initial snapshot and updates the same JSON file during execution when task state changes, subject to a 120-second minimum interval between ordinary snapshots. Intermediate updates reuse cached task provenance and the workflow graph; changed tasks are rebuilt. On normal completion or a graceful stop, a final snapshot rebuilds the complete provenance representation. An abrupt termination, such as `SIGKILL`, may prevent that final snapshot.
