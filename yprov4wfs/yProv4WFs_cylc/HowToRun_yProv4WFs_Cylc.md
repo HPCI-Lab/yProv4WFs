@@ -1,4 +1,4 @@
-## yProv4WFs - Cylc
+## yProv4WFs - Cylc 8.4.3
 
 Necessary steps to work with yProv4WFs in Cylc:
 <!--
@@ -6,7 +6,7 @@ Necessary steps to work with yProv4WFs in Cylc:
 -->
 - Install Cylc (inside conda environment preferably):
 > [!IMPORTANT]
-> <sub>This project requires <b>cylc 8.4.0</b> and <b>yprov4wfs 0.0.8</b> for full compatibility.</sub>
+> <sub>This guide is for the <b>compat/cylc-843-compat</b> branch, which targets <b>Cylc 8.4.3</b>. It does not target Cylc 8.4.0. Install yProv4WFs from this branch, not from an older PyPI release.</sub>
 
   - using conda:
     1. create a directory and access it
@@ -27,7 +27,7 @@ Necessary steps to work with yProv4WFs in Cylc:
   - valid both inside conda or outside:
     1. install cylc-flow via pip
       * ```bash
-        pip install "cylc-flow==8.4.0"
+        pip install "cylc-flow==8.4.3"
         ```
     2. go to the location of python module
         * verify installation: 
@@ -37,7 +37,7 @@ Necessary steps to work with yProv4WFs in Cylc:
         The result should be similiar to this:
          ```bash
          Name: cylc-flow
-         Version: 8.4.0
+         Version: 8.4.3
          Summary: A workflow engine
          for cycling systems
          Home-page: https://cylc.org/
@@ -105,31 +105,18 @@ Necessary steps to work with yProv4WFs in Cylc:
         ```
     -->
 
-- Using yProv4WFs library (inside conda environment preferably):
- 1. Installing a specific version using pip:
-    * ```bash
-      pip install "yprov4wfs==0.0.8"
-      ```
-    * verify installation: 
-      ```bash
-      pip show yprov4wfs
-      ```
+- Install yProv4WFs from this compatibility branch in the same environment as Cylc. For development:
+  ```bash
+  git clone --branch compat/cylc-843-compat --single-branch https://github.com/HPCI-Lab/yProv4WFs.git
+  cd yProv4WFs
+  python -m pip install -e .
+  python -m pip show yprov4wfs
+  ```
 
-2. Installing by cloning the repository (for development):
-    * ```bash
-      git clone https://github.com/HPCI-Lab/yProv4WFs.git
-      cd yProv4WFs
-      git checkout v.0.0.8
-      pip install .
-      ```
-3. Installing directly from the GitHub repository (specific version):
-    * ```bash
-      pip install git+https://github.com/HPCI-Lab/yProv4WFs.git@v.0.0.8
-      ```
-    * verify installation: 
-      ```bash
-      pip show yprov4wfs
-      ```
+  Alternatively, install the branch directly:
+  ```bash
+  python -m pip install "git+https://github.com/HPCI-Lab/yProv4WFs.git@compat/cylc-843-compat"
+  ```
 
 - Follow Cylc documentation for running your project https://github.com/cylc/cylc-flow/blob/master/README.md
 
